@@ -1,18 +1,19 @@
 // ============================================================
 // JALNETRA — Evidence Packet Page
 // /pages/Evidence.tsx
-// Comprehensive multi-engine AI assessment with sonar overlays
+// Comprehensive multi-engine AI assessment with sonar overlays & printable dossier
 // SIH 2026 | Team Jalnetra | SIH26057
 // ============================================================
 
 import React, { useState, useContext } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeft, Download, Shield, AlertTriangle, CheckCircle,
-  Clock, Cpu, Layers, HelpCircle, Eye, Sliders, ExternalLink
+  Clock, Cpu, Layers, HelpCircle, Eye, Sliders, ExternalLink,
+  Printer, X, FileCheck, Compass, Info
 } from 'lucide-react';
 import { AppContext } from '../components/layout/AppContext';
-import SonarCanvas from '../components/sonar/SonarCanvas';
+import SonarCanvas, { SonarColormap } from '../components/sonar/SonarCanvas';
 import { CANDIDATES, SURVEYS } from '../data/mockData';
 import type { Candidate, EngineResult } from '../types';
 
@@ -26,9 +27,11 @@ export default function Evidence() {
   const survey = SURVEYS.find(s => s.id === candidate.surveyId) || SURVEYS[0];
 
   const [sonarMode, setSonarMode] = useState<'raw' | 'corrected' | 'overlay' | 'heatmap'>('overlay');
+  const [colormap, setColormap] = useState<SonarColormap>('grayscale');
   const [brightness, setBrightness] = useState<number>(100);
   const [contrast, setContrast] = useState<number>(100);
   const [showBoxes, setShowBoxes] = useState<boolean>(true);
+  const [showReportModal, setShowReportModal] = useState<boolean>(false);
 
   const isSpecial = candidate.objectClass === 'UNKNOWN' || candidate.objectClass === 'ABSTAIN';
 
@@ -77,6 +80,14 @@ export default function Evidence() {
               </option>
             ))}
           </select>
+
+          <button
+            onClick={() => setShowReportModal(true)}
+            className="btn-secondary flex items-center gap-1.5 py-1.5"
+          >
+            <Printer size={12} />
+            Export Dossier
+          </button>
 
           <button
             onClick={() => setCurrentPage('review')}
@@ -155,20 +166,39 @@ export default function Evidence() {
                 <Layers size={13} className="text-steel-400" />
                 <span className="panel-title">Side-Scan Sonar Acoustic Return</span>
               </div>
-              <div className="flex items-center gap-1.5">
-                {(['raw', 'corrected', 'overlay', 'heatmap'] as const).map(mode => (
-                  <button
-                    key={mode}
-                    onClick={() => setSonarMode(mode)}
-                    className={`text-xxs font-mono uppercase px-2 py-1 rounded transition-colors ${
-                      sonarMode === mode
-                        ? 'bg-steel-600 text-white font-semibold'
-                        : 'bg-navy-800 text-text-muted hover:text-text-primary'
-                    }`}
+
+              <div className="flex items-center gap-3">
+                {/* Colormap Select */}
+                <div className="flex items-center gap-1 text-xxs">
+                  <span className="text-text-muted">Palette:</span>
+                  <select
+                    value={colormap}
+                    onChange={(e) => setColormap(e.target.value as SonarColormap)}
+                    className="field-select py-0.5 px-1 text-xxs w-24 bg-navy-800"
                   >
-                    {mode}
-                  </button>
-                ))}
+                    <option value="grayscale">Grayscale</option>
+                    <option value="copper">Thermal Copper</option>
+                    <option value="cyan">Deep Cyan</option>
+                    <option value="phosphor">Amber Phosphor</option>
+                  </select>
+                </div>
+
+                {/* Mode Select Tabs */}
+                <div className="flex items-center gap-1">
+                  {(['raw', 'corrected', 'overlay', 'heatmap'] as const).map(mode => (
+                    <button
+                      key={mode}
+                      onClick={() => setSonarMode(mode)}
+                      className={`text-xxs font-mono uppercase px-2 py-0.5 rounded transition-colors ${
+                        sonarMode === mode
+                          ? 'bg-steel-600 text-white font-semibold'
+                          : 'bg-navy-800 text-text-muted hover:text-text-primary'
+                      }`}
+                    >
+                      {mode}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -180,6 +210,7 @@ export default function Evidence() {
                   width={680}
                   height={320}
                   mode={sonarMode}
+                  colormap={colormap}
                   showBoxes={showBoxes}
                   brightness={brightness}
                   contrast={contrast}
@@ -425,6 +456,90 @@ export default function Evidence() {
         </div>
 
       </div>
+
+      {/* ── Printable Intelligence Dossier Modal ── */}
+      <AnimatePresence>
+        {showReportModal && (
+          <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="panel max-w-2xl w-full bg-navy-900 border border-steel-500 shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto"
+            >
+              <div className="flex justify-between items-start border-b border-steel-700/40 pb-3">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <FileCheck size={18} className="text-status-green" />
+                    <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">
+                      JALNETRA Marine Intelligence Dossier
+                    </h2>
+                  </div>
+                  <p className="text-xxs text-text-muted mt-0.5 font-mono">
+                    Target Identification &amp; Acoustic Verification Summary Sheet
+                  </p>
+                </div>
+                <button
+                  onClick={() => setShowReportModal(false)}
+                  className="btn-icon p-1"
+                >
+                  <X size={14} />
+                </button>
+              </div>
+
+              {/* Printable Body Content */}
+              <div className="p-4 bg-navy-950 rounded border border-steel-700/40 space-y-3 text-xs">
+                <div className="flex justify-between border-b border-steel-700/20 pb-2">
+                  <span className="mono-label">Target ID:</span>
+                  <span className="mono-value font-bold">{candidate.id}</span>
+                </div>
+                <div className="flex justify-between border-b border-steel-700/20 pb-2">
+                  <span className="mono-label">Survey Reference:</span>
+                  <span className="mono-value">{survey.name} ({survey.id})</span>
+                </div>
+                <div className="flex justify-between border-b border-steel-700/20 pb-2">
+                  <span className="mono-label">Classification:</span>
+                  <span className="font-semibold text-text-primary">{candidate.classification} ({candidate.objectClass})</span>
+                </div>
+                <div className="flex justify-between border-b border-steel-700/20 pb-2">
+                  <span className="mono-label">Calibrated Confidence:</span>
+                  <span className="font-mono text-status-green font-bold">{(candidate.calibratedConf * 100).toFixed(1)}%</span>
+                </div>
+                <div className="flex justify-between border-b border-steel-700/20 pb-2">
+                  <span className="mono-label">Coordinates:</span>
+                  <span className="font-mono">{candidate.lat.toFixed(4)}°N, {candidate.lon.toFixed(4)}°E (Depth: {candidate.depth.toFixed(1)}m)</span>
+                </div>
+                <div className="flex justify-between border-b border-steel-700/20 pb-2">
+                  <span className="mono-label">Contact Footprint:</span>
+                  <span className="font-mono">{candidate.contactDimensions.width.toFixed(1)}m × {candidate.contactDimensions.height.toFixed(1)}m (Shadow: {candidate.shadowLength.toFixed(1)}m)</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="mono-label">SHA-256 Signature:</span>
+                  <span className="font-mono text-xxs text-text-muted">{survey.fileHash}</span>
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-3 pt-2">
+                <button
+                  onClick={() => {
+                    window.print();
+                  }}
+                  className="btn-primary flex items-center gap-1.5 py-2 px-4"
+                >
+                  <Printer size={13} />
+                  Print / Save PDF
+                </button>
+                <button
+                  onClick={() => setShowReportModal(false)}
+                  className="btn-secondary py-2 px-4"
+                >
+                  Close
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
